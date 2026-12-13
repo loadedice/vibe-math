@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[colorlinks,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\V}{V}
+\newcommand{\B}{\binom}
+\title{A two-radius obstruction for maximal complexity in Hamming balls}
+\author{Vibe Math \enspace$\cdot$\enspace Q20 \enspace$\cdot$\enspace AI-assisted draft for review}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Counting multiple descriptions of an outer point through an inner sphere
+shows that maximal plain complexity minus log ball volume is nonincreasing
+up to logarithmic error. We construct profiles satisfying the four natural
+growth conditions (P1)--(P4) of [1] whose distance from every true profile
+is at least $n/16-O(\log n)$ for $16\mid n$, showing that those four
+conditions do not suffice even up to $o(n)$ error. A complete characterization
+remains to be found.
+\end{abstract}
+
+\section{The question}
+Starting from a binary string $x$, how complex a string can we reach
+by flipping at most $r$ bits? The issue is whether one and the same
+$x$ can achieve a prescribed answer at every radius.
+
+Fix an optimal plain machine and let $C(y)$ be the length in bits of
+a shortest program outputting $y$. Write $d_H$ for the number of
+coordinates that differ. For $x\in\{0,1\}^n$ define
+\[
+ B_r(x)=\{y\in\{0,1\}^n:d_H(x,y)\le r\},\qquad
+ g_x(r)=\max_{y\in B_r(x)} C(y).
+\]
+Put $V(r)=|B_r(x)|=\sum_{i=0}^{\min(r,n)}\binom ni$ and
+$L(r)=\log_2 V(r)$. Radii are nonnegative integers. Error constants are
+uniform in the strings and radii, and $\log n$ in error terms means
+$\log_2(n+2)$.
+
+Proposition 3 of [1] gives four conditions on $g=g_x$.
+For all $r,a,m\ge0$ they take the following form, with fixed constants
+$c_2,c_3,c_4$ large enough for the chosen machine.
+\begin{align*}
+\text{(P1)}\quad &g(r)\le g(r+a),\\
+\text{(P2)}\quad &g(0)=C(x),\qquad g(r)\le n+c_2,\\
+\text{(P3)}\quad &g(r+a)\le g(r)+L(a)+c_3\log n,\\
+\text{(P4)}\quad &g(r)\ge L(m)+2\log n+c_4\ \Longrightarrow\
+                     g(r+a)\ge L(m+a).
+\end{align*}
+Section 6 of [1] asks whether these conditions suffice up to uniform
+$O(\log n)$ or even $o(n)$ error. For an abstract integer candidate,
+the initial value in (P2) should be an attainable complexity at length $n$.
+
+\paragraph{Proof strategy.}
+A description via one intermediate string gives (P3). Counting how many
+intermediate strings lead to the same target improves it. Section 2 proves
+the bound needed for the counterexample in Section 3. Section 4 proves
+excess monotonicity above $L(r)$, which subsumes both Lemma~\ref{geo} and (P3).
+\clearpage
+\section{Counting paths through an inner ball}
+From $0000$ to $1110$ there are three possible first steps on shortest
+paths, through $1000$, $0100$ or $0010$. Each intermediate string
+is within two flips of the target. The saving below comes from counting
+all such intermediates, even though the decoder does not know the center.
+
+\begin{lemma}\label{geo}
+For $0\le r\le t\le n$,
+\[
+ g_x(t)\le g_x(r)+L(t-r)-\log_2\binom tr+O(\log n).
+\]
+\end{lemma}
+\begin{proof}
+Set $k=g_x(r)$. Enumerate without repetition all length-$n$ strings
+$z$ of complexity at most $k$ by running all programs of length at most
+$k$ in parallel, one step at a time, and recording distinct outputs as
+the programs halt. Each such $z$
+casts one vote for every $y$ in its ball of radius $t-r$.
+There are fewer than $2^{k+1}V(t-r)$ votes.
+Every $y$ at distance exactly $t$ from $x$ receives at least
+$\binom tr$ votes, one from each $z$ obtained by changing any $r$ of
+the $t$ differing coordinates of $x$ towards $y$.
+
+The same lower bound holds at smaller distances. Indeed,
+$|B_r(x)\cap B_{t-r}(y)|$ cannot decrease when one disagreement is
+removed. Pair cube points differing only at that coordinate.
+Within each pair the two balls select initial segments from opposite
+ends before the change and from the same end afterwards, with unchanged
+segment sizes. Thus the intersection can only grow.
+
+Enumerate each candidate once when its vote count reaches $\binom tr$.
+The number of candidates is at most the total vote budget divided by
+this threshold. Hence the index of any $y\in B_t(x)$ takes at most $k+1+L(t-r)-\log_2\binom tr+O(1)$ bits.
+Self-delimiting parameters $n,k,r,t$ cost $O(\log n)$ since $k\le n+O(1)$.
+The decoder needs neither $x$ nor a stopping test for the enumeration.
+\end{proof}
+
+\section{A counterexample to sufficiency}
+For $n=16s$, $s\ge1$, define $F(r)=\min(n,A(r))$, where
+\[
+ A(r)=\begin{cases}
+ L(s+r)&0\le r\le s,\\
+ L(2s)+L(r-s)&s\le r\le2s,\\
+ L(s)+L(r)&2s\le r.
+ \end{cases}
+\]
+The formulas agree at the joins. The profile follows the lower extreme
+up to $s$, then catches up to the upper extreme at $2s$.
+
+\begin{theorem}
+For every $n=16s$ with $s\ge1$, $F$ satisfies the following inequalities without slack:
+\begin{align*}
+ &F(r)\le F(t)\le n,\qquad F(0)=L(s),\\
+ &F(t)\le F(r)+L(t-r),\\
+ &F(r)\ge L(m)\ \Longrightarrow\ F(t)\ge L(m+t-r)
+ \qquad (0\le r\le t,\ m\ge0).
+\end{align*}
+For all sufficiently large $n=16s$, there are integer profiles $G$ within $O(1)$
+of $F$ satisfying (P1)--(P4) of [1], including an attainable initial complexity
+$G(0)=C(x_0)$ for some $x_0\in\{0,1\}^n$. For every $n=16s$ and every $x\in\{0,1\}^n$,
+\[
+ \max_{0\le r\le n}|g_x(r)-F(r)|\ge n/16-O(\log n),
+\]
+and the same lower bound holds for $G$ for all sufficiently large $n=16s$.
+\end{theorem}
+\begin{proof}
+By Lemma 2 of [1], $L$ has nonincreasing successive differences, including
+the constant continuation after $n$. Thus $L(u+d)-L(u)$ decreases weakly
+with $u$ and is at most $L(d)$. Monotonicity and the cap are immediate.
+
+\par\smallskip\noindent\textbf{Upper growth (P3).} For the upper increment bound it suffices to work before capping.
+Within each piece the claim follows from the difference bound.
+For $r\le s\le t\le2s$ compare
+\[
+ L(2s)+L(t-s)\le L(s+r)+L(t-r).
+\]
+Indeed the increment of length $s-r$ starting at $s+r$ is at most
+that starting at $t-s$. For $r\le s$ and $t\ge2s$ use
+$L(t)-L(t-r)\le L(s+r)-L(s)$ since $t-r\ge s$.
+Finally for $s\le r\le2s\le t$ use
+\[
+ L(t)-L(t-r)\le L(2s)-L(2s-r),\qquad
+ L(s)\le L(r-s)+L(2s-r).
+\]
+These cover every crossing.
+
+\par\smallskip\noindent\textbf{Lower growth (P4).} Each adjacent pair of uncapped values has the form
+$L(a)+L(b)$ and $L(a)+L(b+1)$.
+If $L(m)\le L(a)+L(b)$ and $m\ge b$, the next increment at $b$
+dominates that at $m$. If $m<b$, then $L(b+1)\ge L(m+1)$ already.
+Capping preserves the conclusion since $L(m+1)\le n$. Iterate.
+
+\par\smallskip\noindent\textbf{Integer values.} To realize the initial value exactly after rounding, take a length-$n$
+string of complexity at least $n$ and consider the
+length-$n$ strings consisting of its prefix, a marker bit $1$,
+and zero padding, for prefix lengths $0$ through $n-1$. The last marker
+is recoverable as the rightmost one. The first string costs $O(\log n)$,
+the last has complexity at least $n-O(1)$ (one missing bit), and each
+upward step costs $O(1)$ by a fixed transformation with one advice bit.
+For sufficiently large $n=16s$, since $L(s)\le nH_2(1/16)<0.34\,n$ (see below),
+the first crossing of $\lceil L(s)\rceil+1$ occurs well below $n-O(1)$ and gives
+an attainable integer $k=L(s)+O(1)$ with $L(s)<k\le n$.
+Put $G(r)=\min(n,\lfloor F(r)\rfloor+k-\lfloor L(s)\rfloor)$.
+Then $G(0)=k$, (P1)--(P2) hold, (P3) loses at most one bit, and
+$G(r)\ge L(m)+O(1)$ with a sufficiently large constant implies
+$F(r)\ge L(m)$ and hence $G(t)\ge L(m+t-r)$, since the shift is at
+least one. Thus the threshold
+in (P4) more than suffices.
+
+\par\smallskip\noindent\textbf{Separation.} Finally $L(s)+L(2s)<n$ by $L(pn)\le nH_2(p)$ for $p\le1/2$
+and $H_2(1/16)+H_2(1/8)<0.882$, where $H_2$ is binary entropy.
+The volume estimate follows by assigning probability at least
+$2^{-nH_2(p)}$ to each word of weight at most $pn$ under Bernoulli$(p)$.
+Thus $F(2s)-F(s)=L(s)$. Lemma~\ref{geo} subtracts
+$\log_2\binom{2s}{s}\ge 2s-\log_2(2s+1)$ from this increment for
+every true profile. At least one endpoint errs by half the gap,
+up to logarithmic terms. This also applies to $G$.
+\end{proof}
+
+\clearpage
+\section{A restriction on excess complexity}
+Subtracting $L(r)$ from $g_x(r)$ measures the excess over the
+elementary counting lower bound, up to one bit. The excess can fall
+quickly, but the following argument limits how fast it can rise.
+\begin{theorem}
+Uniformly for $0\le r\le t$,
+\[
+ g_x(t)-L(t)\le g_x(r)-L(r)+O(\log n).
+\]
+\end{theorem}
+\begin{proof}
+First let $r\le u\le n/2$. Use the same enumeration of low-complexity
+$z$ as in Lemma~\ref{geo}, now giving each $z$ one unit of mass.
+Distribute it by flipping a uniformly random permutation of the $n$
+coordinates up to a uniformly chosen time in $\{0,\ldots,n\}$.
+The mass sent to $y$ is the computable rational
+$1/((n+1)\binom n{d_H(z,y)})$.
+
+Consider only contributions from the entire sphere of radius $r$ about $x$.
+Every path starts at distance $r$, ends at $n-r\ge u$, and changes distance
+by one at every step. Hence at least $1/(n+1)$ of its time choices hit
+sphere $u$. By symmetry under coordinate permutations after translating
+$x$ to zero, the total contribution is equal at each point of sphere $u$.
+Each such point therefore receives mass at least $\binom nr/((n+1)\binom nu)$.
+The total mass from all enumerated strings is less than $2^{k+1}$
+for $k=g_x(r)$. The rational contributions can be accumulated exactly.
+List a string the first time its mass reaches this threshold.
+The decoder can do this given $n,k,r,u$. Dividing the total mass by
+the threshold bounds the number listed, so encoding the index gives
+$C(y)\le g_x(r)+\log_2\binom nu-\log_2\binom nr+O(\log n)$
+on sphere $u$. For $r\le t\le n/2$ maximize over $r\le u\le t$,
+including the inner ball separately, and use
+$V(r)\le(n+1)\binom nr$. For $t>n/2$ use $L(t)\ge n-1$,
+$g_x(t)\le n+O(1)$ and $g_x(r)\ge\lfloor L(r)\rfloor$ by counting.
+\end{proof}
+
+\paragraph{Hierarchy of upper growth bounds.}
+For $0\le r\le t\le n$, every $z\in B_r(x)$ has $V(t-r)$ neighbors within
+distance $t-r$, all lying in $B_t(x)$ by the triangle inequality, while
+$|B_r(x)\cap B_{t-r}(y)|\ge\binom tr$ for every $y\in B_t(x)$ by the proof
+of Lemma~\ref{geo}. Double-counting gives
+$V(t)\binom tr\le\sum_{y\in B_t(x)}|B_r(x)\cap B_{t-r}(y)|=V(r)V(t-r)$,
+and taking logarithms establishes the hierarchy
+\[
+ L(t)-L(r)\ \le\ L(t-r)-\log_2\binom tr\ \le\ L(t-r).
+\]
+Equality holds at $r=0$ and $r=t$, whereas both inequalities are strict for
+$0<r<t\le n$. Thus Theorem~3 is uniformly at least as strong as Lemma~\ref{geo}
+and (P3) up to $O(\log n)$ error, and asymptotically strictly stronger in
+suitable regimes. In particular, (P3) becomes redundant once approximate
+monotonicity of $g_x(r)-L(r)$ is imposed.
+
+\paragraph{What the two radii show.}
+For the candidate, the rise of $F-L$ from $s$ to $2s$ equals
+$2L(s)-L(2s)$. For instance, at $n=256$ the excess rises from about
+$52.5$ to $83.2$ bits. This finite example illustrates the shape.
+The asymptotic contradiction in Section 3 uses the explicit binomial
+saving and does not depend on the size of any hidden constant.
+
+\paragraph{Scope.}
+The proof rules out sufficiency of (P1)--(P4) even with uniform $o(n)$ error.
+Whether (P1), (P2), (P4), and approximate monotonicity of $g_x(r)-L(r)$
+characterize all attainable complexity profiles up to uniform $O(\log n)$
+error remains open. The accompanying Lean file instantiates Hamming ball
+volumes $V(r)=\sum_{i=0}^{\min(r,n)}\binom ni$, proves their log-concavity,
+and checks the four inequalities for $2^F$ unconditionally. The counting
+proofs, rounding, and asymptotics are informal.
+
+\paragraph{Reference.}
+[1] A. Kozachinskiy and N. Vereshchagin,
+\emph{Maximal Kolmogorov Complexity in a Hamming Ball},
+\href{https://arxiv.org/abs/2609.11362v1}{arXiv:2609.11362v1},
+10 September 2026, Lemma 2, Proposition 3 and Section 6.
+\end{document}
